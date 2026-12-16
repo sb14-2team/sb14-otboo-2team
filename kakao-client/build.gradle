@@ -1,0 +1,5 @@
+dependencies {
+    implementation project(':otboo-core')
+
+    implementation 'org.springframework:spring-web'
+}

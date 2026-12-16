@@ -1,0 +1,15 @@
+rootProject.name = 'otboo'
+
+include 'otboo-api'
+include 'otboo-batch'
+
+include 'otboo-search'
+include 'otboo-domain'
+
+include 'otboo-core'
+
+
+include 'weather-client'
+include 'kakao-client'
+include 'llm-client'
+include 'google-client'

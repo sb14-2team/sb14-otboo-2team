@@ -1,0 +1,169 @@
+plugins {
+    id 'base'
+    id 'jacoco'
+
+    id 'org.springframework.boot' version '4.2.0' apply false
+    id 'com.diffplug.spotless' version '8.12.0' apply false
+}
+
+allprojects {
+    group = 'com.sprint'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+
+    plugins.withId('jacoco') {
+        jacoco {
+            toolVersion = '0.8.15'
+        }
+    }
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'jacoco'
+    apply plugin: 'com.diffplug.spotless'
+
+    spotless {
+        java {
+            target 'src/**/*.java'
+
+            googleJavaFormat()
+
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
+
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+
+    dependencies {
+        implementation platform(
+                org.springframework.boot.gradle.plugin
+                        .SpringBootPlugin.BOM_COORDINATES
+        )
+
+        implementation platform(
+                'org.springframework.modulith:spring-modulith-bom:2.2.0'
+        )
+
+        compileOnly 'org.projectlombok:lombok'
+        annotationProcessor platform(
+                org.springframework.boot.gradle.plugin
+                        .SpringBootPlugin.BOM_COORDINATES
+        )
+        annotationProcessor 'org.projectlombok:lombok'
+
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testImplementation 'org.assertj:assertj-core'
+        testImplementation 'org.mockito:mockito-junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+}
+
+// 테스트 설정
+
+// 제외 대상( 추가할 거 있으면 추가 해도 됨 )
+def coverageExclusions = [
+        '**/OtbooApiApplication.class',
+        '**/OtbooBatchApplication.class',
+        '**/*Application.class',
+        '**/config/**',
+        '**/dto/**',
+        '**/exception/**',
+        '**/Q*.class'
+]
+
+def coverageClasses = files(
+        subprojects.collect { project ->
+            project.sourceSets.main.output.classesDirs.asFileTree.matching {
+                exclude coverageExclusions
+            }
+        }
+)
+
+def coverageSources = files(
+        subprojects.collect { project ->
+            project.sourceSets.main.allSource.srcDirs
+        }
+)
+
+def coverageExecutionData = files(
+        subprojects.collect { project ->
+            project.layout.buildDirectory.file('jacoco/test.exec')
+        }
+).filter { it.exists() }
+
+def coverageTests = subprojects.collect { project ->
+    project.tasks.named('test')
+}
+
+//리포트 설정
+
+tasks.register('jacocoAggregateReport', JacocoReport) {
+    group = 'verification'
+    description = 'Generates aggregated test coverage reports.'
+
+    dependsOn coverageTests
+
+    classDirectories.from(coverageClasses)
+    sourceDirectories.from(coverageSources)
+    executionData.from(coverageExecutionData)
+
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = false
+
+        html.outputLocation =
+                layout.buildDirectory.dir('reports/jacoco/aggregate/html')
+
+        xml.outputLocation =
+                layout.buildDirectory.file('reports/jacoco/aggregate/jacoco.xml')
+    }
+}
+
+// 커버리지
+tasks.register(
+        'jacocoAggregateVerification',
+        JacocoCoverageVerification
+) {
+    group = 'verification'
+    description = 'Verifies aggregated test coverage.'
+
+    dependsOn tasks.named('jacocoAggregateReport')
+
+    classDirectories.from(coverageClasses)
+    sourceDirectories.from(coverageSources)
+    executionData.from(coverageExecutionData)
+
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+//
+tasks.named('check') {
+    dependsOn tasks.named('jacocoAggregateVerification')
+}
