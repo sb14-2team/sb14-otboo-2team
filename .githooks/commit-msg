@@ -1,0 +1,33 @@
+#!/bin/sh
+
+commit_message=$(head -n 1 "$1")
+
+case "$commit_message" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*)
+  exit 0
+  ;;
+esac
+
+  pattern='^(feat|fix|refactor|perf|test|docs|style|chore|ci|cd|infra|build)(\([a-zA-Z0-9_-]+\))?!?: [^[:space:]].*$'
+
+  if ! printf '%s\n' "$commit_message" | grep -Eq "$pattern"; then
+  echo ""
+  echo " 😑커밋 메세지 형식이 올바르지 않습니다."
+  echo ""
+  echo "feat: 기능 구현"
+  echo "fix: 버그 수정"
+  echo "refactor: 구조 개선"
+  echo "perf: 성능 개선"
+  echo "build: 빌드 설정 ex) Redis 의존성 추가"
+  echo "멀티 모듈 프로젝트이기에 Scope 사용가능"
+  echo "ex infra(aws): , feat(user): "
+  echo ""
+  exit 1
+  fi
+
+  if [ "${#commit_message}" -gt 100 ]; then
+    echo " 100자 이내로 작성해주세요."
+    exit 1
+  fi
+
+    echo "🚀 커밋 메세지 검사 통과 "

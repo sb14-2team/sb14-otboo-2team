@@ -1,0 +1,20 @@
+#!/bin/sh
+
+if git diff --cached --quiet -- '*.java'; then
+  exit 0
+  fi
+
+  echo "Spotless 검사 중 "
+
+  if ! ./gradlew spotlessCheck --quiet; then
+    echo ""
+    echo " 스팟리스 체크 실패 ~~~~~~ㄲㅂ👀"
+    echo "포맷 위반이라면 다음 코드 실행하세요"
+    echo ""
+    echo "  ./gradlew spotlessApply"
+    echo ""
+    echo "변경 사항을 확인하고 다시 커밋하세요."
+    exit 1
+  fi
+
+  echo "Spotless 검사 통과 🚀"
