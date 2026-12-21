@@ -1,0 +1,48 @@
+name: "☁️ Infra"
+description: "인프라 구축 및 CI/CD 환경 개선"
+title: "[Infra] "
+labels: ["infra"]
+
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 작업 목적
+      description: 인프라 구성 또는 변경이 필요한 이유를 작성해주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 작업 목록
+      placeholder: |
+        - [ ] 
+        - [ ] 
+        - [ ]
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: 영향 범위
+      options:
+        - label: AWS 리소스
+        - label: CI/CD
+        - label: 네트워크 및 보안
+        - label: 데이터베이스
+        - label: 모니터링
+        - label: 비용 변경
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: 검증 방법
+      description: 정상 동작을 확인할 방법을 작성해주세요.
+
+  - type: textarea
+    id: rollback
+    attributes:
+      label: 롤백 계획
+      description: 장애 발생 시 복구 방법과 예상 비용을 작성해주세요.
