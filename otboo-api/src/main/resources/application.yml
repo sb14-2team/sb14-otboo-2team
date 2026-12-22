@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: otboo-api
+
+
+  profiles:
+    default: h2
+
+  docker:
+    compose:
+      enabled: false
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
