@@ -26,6 +26,14 @@ subprojects {
     apply plugin: 'jacoco'
     apply plugin: 'com.diffplug.spotless'
 
+    plugins.withId('org.springframework.boot') {
+        dependencies {
+            developmentOnly platform(
+                    org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+            )
+        }
+    }
+
     spotless {
         java {
             target 'src/**/*.java'

@@ -16,6 +16,19 @@ dependencies {
 
     runtimeOnly 'org.postgresql:postgresql'
 
+    // 로컬용 H2
+    developmentOnly 'com.h2database:h2'
+    developmentOnly 'org.springframework.boot:spring-boot-h2console'
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+
+    testRuntimeOnly 'com.h2database:h2'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
+}
+tasks.named('bootJar') {
+    archiveFileName = 'app.jar'
+}
+tasks.named('jar') {
+    enabled = false
 }
