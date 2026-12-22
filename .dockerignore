@@ -1,0 +1,10 @@
+**
+!otboo-api/
+!otboo-api/build/
+!otboo-api/build/libs/
+!otboo-api/build/libs/app.jar
+
+!otboo-batch/
+!otboo-batch/build/
+!otboo-batch/build/libs/
+!otboo-batch/build/libs/app.jar
