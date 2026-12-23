@@ -29,7 +29,7 @@ public class FeedClothes extends BaseEntity {
   @JoinColumn(name = "feed_id")
   private Feed feed;
 
-  @Column(nullable = false)
+  @Column(name = "clothes_id", nullable = false)
   private UUID clothesId;
 
   @Column(nullable = false)

@@ -1,5 +1,6 @@
 package com.sprint.otboo.feed.domain;
 
+import com.sprint.otboo.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -12,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "comments")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Comment {
+public class Comment extends BaseEntity {
   @Column(nullable = false)
   private UUID feedId;
 
