@@ -1,4 +1,4 @@
-package com.sprint.otboo.follow;
+package com.sprint.otboo.follow.domain;
 
 import com.sprint.otboo.common.BaseEntity;
 import jakarta.persistence.Column;
