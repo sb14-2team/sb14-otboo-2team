@@ -22,21 +22,18 @@ class FeedPersistenceTest {
     // given
     AttributeSnapshot thickness =
         new AttributeSnapshot(UUID.randomUUID(), "두께", List.of("얇음", "두꺼움"), "두꺼움");
-    FeedClothes padding =
-        FeedClothes.snapshot(UUID.randomUUID(), "패딩", null, "OUTER", List.of(thickness));
+    ClothesSnapshot padding =
+        new ClothesSnapshot(
+            UUID.randomUUID(), "패딩", null, ClothesCategory.OUTER, List.of(thickness));
     Feed feed = Feed.create(UUID.randomUUID(), UUID.randomUUID(), "내용", List.of(padding));
 
     // when
-    em.persist(feed); // FeedClothes는 따로 persist 안 함 → cascade 확인
+    em.persist(feed);
     em.flush();
-    em.clear(); // 영속성 컨텍스트 비우기 → 진짜 DB에서 다시 읽게
-
+    em.clear();
     Feed found = em.find(Feed.class, feed.getId());
 
     // then
-    assertThat(found.getClothes()).hasSize(1);
-    FeedClothes foundClothes = found.getClothes().getFirst();
-    assertThat(foundClothes.getName()).isEqualTo("패딩");
-    assertThat(foundClothes.getAttributes()).containsExactly(thickness);
+    assertThat(found.getClothes()).containsExactly(padding);
   }
 }

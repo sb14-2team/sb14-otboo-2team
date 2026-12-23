@@ -14,8 +14,8 @@ class FeedTest {
     // given
     UUID authorId = UUID.randomUUID();
     UUID weatherId = UUID.randomUUID();
-    FeedClothes padding = snapshot("패딩");
-    FeedClothes jeans = snapshot("청바지");
+    ClothesSnapshot padding = snapshot("패딩");
+    ClothesSnapshot jeans = snapshot("청바지");
 
     // when
     Feed feed = Feed.create(authorId, weatherId, "오늘 추움", List.of(padding, jeans));
@@ -30,18 +30,6 @@ class FeedTest {
   }
 
   @Test
-  void 피드를_만들면_의상_스냅샷이_피드에_연결된다() {
-    // given
-    FeedClothes padding = snapshot("패딩");
-
-    // when
-    Feed feed = Feed.create(UUID.randomUUID(), UUID.randomUUID(), "내용", List.of(padding));
-
-    // then
-    assertThat(padding.getFeed()).isSameAs(feed);
-  }
-
-  @Test
   void 의상이_없으면_피드를_만들_수_없다() {
     assertThatThrownBy(() -> Feed.create(UUID.randomUUID(), UUID.randomUUID(), "내용", List.of()))
         .isInstanceOf(IllegalArgumentException.class);
@@ -53,7 +41,7 @@ class FeedTest {
         .isInstanceOf(IllegalArgumentException.class);
   }
 
-  private FeedClothes snapshot(String name) {
-    return FeedClothes.snapshot(UUID.randomUUID(), name, null, "OUTER", List.of());
+  private ClothesSnapshot snapshot(String name) {
+    return new ClothesSnapshot(UUID.randomUUID(), name, null, ClothesCategory.OUTER, List.of());
   }
 }
