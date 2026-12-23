@@ -71,6 +71,14 @@ subprojects {
         )
         annotationProcessor 'org.projectlombok:lombok'
 
+        //Test용 lombok
+        testCompileOnly 'org.projectlombok:lombok'
+
+        testAnnotationProcessor platform(
+                org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+        )
+        testAnnotationProcessor 'org.projectlombok:lombok'
+
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testImplementation 'org.assertj:assertj-core'
         testImplementation 'org.mockito:mockito-junit-jupiter'
