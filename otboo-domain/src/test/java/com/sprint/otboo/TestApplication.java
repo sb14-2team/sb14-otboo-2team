@@ -1,4 +1,8 @@
 package com.sprint.otboo;
 
-public class TestApplication {
-}
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+
+@SpringBootConfiguration
+@EnableAutoConfiguration
+public class TestApplication {}
