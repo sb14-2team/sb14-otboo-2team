@@ -8,7 +8,6 @@ public abstract class AbstractAttributeConverter<T, V> implements AttributeConve
   private final Function<T, V> extractor;
   private final Function<V, T> creator;
 
-
   protected AbstractAttributeConverter(Function<T, V> extractor, Function<V, T> creator) {
     this.extractor = extractor;
     this.creator = creator;
@@ -23,5 +22,4 @@ public abstract class AbstractAttributeConverter<T, V> implements AttributeConve
   public T convertToEntityAttribute(V dbData) {
     return dbData == null ? null : creator.apply(dbData);
   }
-
 }
