@@ -2,16 +2,18 @@ package com.sprint.otboo.follow.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
 
+import com.sprint.otboo.follow.domain.vo.FolloweeId;
+import com.sprint.otboo.follow.domain.vo.FollowerId;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class FollowTest {
+
   @Test
   void 다른_사용자를_팔로우할_수_있다() {
-    UUID follower = UUID.randomUUID();
-    UUID followee = UUID.randomUUID();
+    FollowerId follower = FollowerId.of(UUID.randomUUID());
+    FolloweeId followee = FolloweeId.of(UUID.randomUUID());
 
     Follow follow = Follow.create(follower, followee);
 
@@ -23,6 +25,7 @@ class FollowTest {
   void 자기_자신은_팔로우할_수_없다() {
     UUID me = UUID.randomUUID();
 
-    assertThatThrownBy(() -> Follow.create(me, me)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> Follow.create(FollowerId.of(me), FolloweeId.of(me)))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 }

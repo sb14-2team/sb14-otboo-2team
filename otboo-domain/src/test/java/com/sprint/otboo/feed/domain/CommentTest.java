@@ -3,6 +3,9 @@ package com.sprint.otboo.feed.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sprint.otboo.feed.domain.vo.AuthorId;
+import com.sprint.otboo.feed.domain.vo.CommentContent;
+import com.sprint.otboo.feed.domain.vo.FeedId;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,21 +16,21 @@ class CommentTest {
 
   @Test
   void 댓글을_작성할_수_있다() {
-    UUID feedId = UUID.randomUUID();
-    UUID authorId = UUID.randomUUID();
+    FeedId feedId = FeedId.of(UUID.randomUUID());
+    AuthorId authorId = AuthorId.of(UUID.randomUUID());
+    CommentContent content = CommentContent.of("멋져요");
 
-    Comment comment = Comment.create(feedId, authorId, "멋져요");
+    Comment comment = Comment.create(feedId, authorId, content);
 
     assertThat(comment.getFeedId()).isEqualTo(feedId);
     assertThat(comment.getAuthorId()).isEqualTo(authorId);
-    assertThat(comment.getContent()).isEqualTo("멋져요");
+    assertThat(comment.getContent()).isEqualTo(content);
   }
 
   @ParameterizedTest
   @NullAndEmptySource
   @ValueSource(strings = {"   ", "\t", "\n"})
-  void 내용이_비어있으면_댓글을_작성할_수_없다(String content) {
-    assertThatThrownBy(() -> Comment.create(UUID.randomUUID(), UUID.randomUUID(), content))
-        .isInstanceOf(IllegalArgumentException.class);
+  void 내용이_비어있으면_댓글_내용을_만들_수_없다(String value) {
+    assertThatThrownBy(() -> CommentContent.of(value)).isInstanceOf(IllegalArgumentException.class);
   }
 }

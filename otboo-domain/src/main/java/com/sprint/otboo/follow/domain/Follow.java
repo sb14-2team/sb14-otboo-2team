@@ -1,11 +1,13 @@
 package com.sprint.otboo.follow.domain;
 
 import com.sprint.otboo.common.BaseEntity;
+import com.sprint.otboo.follow.domain.vo.FolloweeId;
+import com.sprint.otboo.follow.domain.vo.FollowerId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.util.UUID;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,19 +19,21 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Follow extends BaseEntity {
-  @Column(name = "follower_id", nullable = false)
-  private UUID followerId;
+  @Column(name = "follower_id", nullable = false, updatable = false)
+  private FollowerId followerId;
 
-  @Column(name = "followee_id", nullable = false)
-  private UUID followeeId;
+  @Column(name = "followee_id", nullable = false, updatable = false)
+  private FolloweeId followeeId;
 
-  public static Follow create(UUID followerId, UUID followeeId) {
-    if (followerId.equals(followeeId)) {
+  private Follow(FollowerId followerId, FolloweeId followeeId) {
+    this.followerId = Objects.requireNonNull(followerId, "팔로우하는 사람은 필수입니다.");
+    this.followeeId = Objects.requireNonNull(followeeId, "팔로우받는 사람은 필수입니다.");
+    if (followerId.value().equals(followeeId.value())) {
       throw new IllegalArgumentException("자기 자신은 팔로우할 수 없습니다.");
     }
-    Follow follow = new Follow();
-    follow.followerId = followerId;
-    follow.followeeId = followeeId;
-    return follow;
+  }
+
+  public static Follow create(FollowerId followerId, FolloweeId followeeId) {
+    return new Follow(followerId, followeeId);
   }
 }
