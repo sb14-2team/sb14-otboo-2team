@@ -1,10 +1,11 @@
 package com.sprint.otboo.feed.domain;
 
 import com.sprint.otboo.common.BaseUpdatableEntity;
-import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,8 +34,9 @@ public class Feed extends BaseUpdatableEntity {
   @Column(nullable = false)
   private int commentCount;
 
-  @OneToMany(mappedBy = "feed", cascade = CascadeType.ALL, orphanRemoval = true)
-  private List<FeedClothes> clothes = new ArrayList<>();
+  @ElementCollection
+  @CollectionTable(name = "feed_clothes", joinColumns = @JoinColumn(name = "feed_id"))
+  private List<ClothesSnapshot> clothes = new ArrayList<>();
 
   private Feed(UUID authorId, UUID weatherId, String content) {
     this.authorId = authorId;
@@ -43,17 +45,12 @@ public class Feed extends BaseUpdatableEntity {
   }
 
   public static Feed create(
-      UUID authorId, UUID weatherId, String content, List<FeedClothes> clothes) {
+      UUID authorId, UUID weatherId, String content, List<ClothesSnapshot> clothes) {
     if (clothes == null || clothes.isEmpty()) {
       throw new IllegalArgumentException("피드에는 의상이 1벌 이상 필요합니다.");
     }
     Feed feed = new Feed(authorId, weatherId, content);
-    clothes.forEach(feed::addClothes);
+    feed.clothes.addAll(clothes);
     return feed;
-  }
-
-  private void addClothes(FeedClothes item) {
-    clothes.add(item);
-    item.assignFeed(this);
   }
 }
