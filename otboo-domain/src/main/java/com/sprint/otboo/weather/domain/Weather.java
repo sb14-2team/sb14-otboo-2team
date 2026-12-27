@@ -1,7 +1,11 @@
 package com.sprint.otboo.weather.domain;
 
 import com.sprint.otboo.common.BaseEntity;
-import com.sprint.otboo.weather.provided.PrecipitationType;
+import com.sprint.otboo.weather.domain.vo.Grid;
+import com.sprint.otboo.weather.domain.vo.Humidity;
+import com.sprint.otboo.weather.domain.vo.Precipitation;
+import com.sprint.otboo.weather.domain.vo.Temperature;
+import com.sprint.otboo.weather.domain.vo.WindSpeed;
 import com.sprint.otboo.weather.provided.SkyStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +14,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,11 +31,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Weather extends BaseEntity {
 
-  @Column(name = "grid_x", nullable = false)
-  private Integer gridX;
-
-  @Column(name = "grid_y", nullable = false)
-  private Integer gridY;
+  private Grid grid;
 
   @Column(name = "forecasted_at", nullable = false)
   private Instant forecastedAt;
@@ -42,68 +43,31 @@ public class Weather extends BaseEntity {
   @Column(name = "sky_status", nullable = false, length = 20)
   private SkyStatus skyStatus;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "precipitation_type", nullable = false, length = 20)
-  private PrecipitationType precipitationType;
+  private Precipitation precipitation;
 
-  @Column(name = "precipitation_amount", nullable = false)
-  private Double precipitationAmount;
+  private Temperature temperature;
 
-  @Column(name = "precipitation_probability", nullable = false)
-  private Double precipitationProbability;
+  private Humidity humidity;
 
-  @Column(name = "temperature_current", nullable = false)
-  private Double temperatureCurrent;
-
-  @Column(name = "temperature_min")
-  private Double temperatureMin;
-
-  @Column(name = "temperature_max")
-  private Double temperatureMax;
-
-  @Column(name = "temperature_diff")
-  private Double temperatureDiff;
-
-  @Column(name = "humidity", nullable = false)
-  private Double humidity;
-
-  @Column(name = "humidity_diff")
-  private Double humidityDiff;
-
-  @Column(name = "wind_speed", nullable = false)
-  private Double windSpeed;
+  private WindSpeed windSpeed;
 
   @Builder
   private Weather(
-      Integer gridX,
-      Integer gridY,
+      Grid grid,
       Instant forecastedAt,
       Instant forecastAt,
       SkyStatus skyStatus,
-      PrecipitationType precipitationType,
-      Double precipitationProbability,
-      Double precipitationAmount,
-      Double temperatureCurrent,
-      Double temperatureMin,
-      Double temperatureMax,
-      Double temperatureDiff,
-      Double humidity,
-      Double humidityDiff,
-      Double windSpeed) {
-    this.gridX = gridX;
-    this.gridY = gridY;
-    this.forecastedAt = forecastedAt;
-    this.forecastAt = forecastAt;
-    this.skyStatus = skyStatus;
-    this.precipitationType = precipitationType;
-    this.precipitationProbability = precipitationProbability;
-    this.precipitationAmount = precipitationAmount;
-    this.temperatureCurrent = temperatureCurrent;
-    this.temperatureMax = temperatureMax;
-    this.temperatureMin = temperatureMin;
-    this.temperatureDiff = temperatureDiff;
-    this.humidity = humidity;
-    this.humidityDiff = humidityDiff;
-    this.windSpeed = windSpeed;
+      Precipitation precipitation,
+      Temperature temperature,
+      Humidity humidity,
+      WindSpeed windSpeed) {
+    this.grid = Objects.requireNonNull(grid, "걱차는 필수입니다.");
+    this.forecastedAt = Objects.requireNonNull(forecastedAt, "발표 시각은 필수입니다.");
+    this.forecastAt = Objects.requireNonNull(forecastAt, "예보 시각은 필수입니다.");
+    this.skyStatus = Objects.requireNonNull(skyStatus, "하늘 상태는 필수입니다.");
+    this.precipitation = Objects.requireNonNull(precipitation, "강수 정보는 필수입니다.");
+    this.temperature = Objects.requireNonNull(temperature, "기온은 필수입니다.");
+    this.humidity = Objects.requireNonNull(humidity, "습도는 필수입니다.");
+    this.windSpeed = Objects.requireNonNull(windSpeed, "풍속은 필수입니다.");
   }
 }
