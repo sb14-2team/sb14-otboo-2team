@@ -61,7 +61,7 @@ public class Weather extends BaseEntity {
       Temperature temperature,
       Humidity humidity,
       WindSpeed windSpeed) {
-    this.grid = Objects.requireNonNull(grid, "걱차는 필수입니다.");
+    this.grid = Objects.requireNonNull(grid, "걱자는 필수입니다.");
     this.forecastedAt = Objects.requireNonNull(forecastedAt, "발표 시각은 필수입니다.");
     this.forecastAt = Objects.requireNonNull(forecastAt, "예보 시각은 필수입니다.");
     this.skyStatus = Objects.requireNonNull(skyStatus, "하늘 상태는 필수입니다.");
