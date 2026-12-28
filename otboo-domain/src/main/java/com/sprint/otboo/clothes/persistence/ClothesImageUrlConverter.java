@@ -7,7 +7,7 @@ import jakarta.persistence.Converter;
 @Converter
 public class ClothesImageUrlConverter extends AbstractAttributeConverter<ClothesImageUrl, String> {
 
-    public ClothesImageUrlConverter() {
-        super(ClothesImageUrl::imageUrl, ClothesImageUrl::new);
-    }
+  public ClothesImageUrlConverter() {
+    super(ClothesImageUrl::imageUrl, ClothesImageUrl::new);
+  }
 }

@@ -15,13 +15,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AttributeDefinition extends BaseEntity {
 
-    @Column(nullable = false)
-    @Convert(converter = AttributeDefinitionNameConverter.class)
-    private AttributeDefinitionName name;
+  @Column(nullable = false)
+  @Convert(converter = AttributeDefinitionNameConverter.class)
+  private AttributeDefinitionName name;
 
-    public static AttributeDefinition create(String name) {
-        AttributeDefinition definition = new AttributeDefinition();
-        definition.name = AttributeDefinitionName.from(name);
-        return definition;
-    }
+  public static AttributeDefinition create(String name) {
+    AttributeDefinition definition = new AttributeDefinition();
+    definition.name = AttributeDefinitionName.from(name);
+    return definition;
+  }
 }

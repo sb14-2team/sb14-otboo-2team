@@ -7,7 +7,7 @@ import jakarta.persistence.Converter;
 @Converter
 public class ClothesNameConverter extends AbstractAttributeConverter<ClothesName, String> {
 
-    public ClothesNameConverter() {
-        super(ClothesName::name, ClothesName::new);
-    }
+  public ClothesNameConverter() {
+    super(ClothesName::name, ClothesName::new);
+  }
 }

@@ -6,9 +6,9 @@ import jakarta.persistence.Converter;
 
 @Converter
 public class AttributeDefinitionNameConverter
-        extends AbstractAttributeConverter<AttributeDefinitionName, String> {
+    extends AbstractAttributeConverter<AttributeDefinitionName, String> {
 
-    public AttributeDefinitionNameConverter() {
-        super(AttributeDefinitionName::name, AttributeDefinitionName::new);
-    }
+  public AttributeDefinitionNameConverter() {
+    super(AttributeDefinitionName::name, AttributeDefinitionName::new);
+  }
 }

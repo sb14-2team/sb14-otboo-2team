@@ -5,13 +5,13 @@ import org.springframework.util.StringUtils;
 
 public record AttributeOptionValue(String value) {
 
-    public AttributeOptionValue {
-        if (!StringUtils.hasText(value)) {
-            throw InvalidAttributeOptionValueException.blank(value);
-        }
+  public AttributeOptionValue {
+    if (!StringUtils.hasText(value)) {
+      throw InvalidAttributeOptionValueException.blank(value);
     }
+  }
 
-    public static AttributeOptionValue from(String value) {
-        return new AttributeOptionValue(value);
-    }
+  public static AttributeOptionValue from(String value) {
+    return new AttributeOptionValue(value);
+  }
 }

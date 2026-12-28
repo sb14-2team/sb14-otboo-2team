@@ -6,9 +6,9 @@ import jakarta.persistence.Converter;
 
 @Converter
 public class AttributeOptionValueConverter
-        extends AbstractAttributeConverter<AttributeOptionValue, String> {
+    extends AbstractAttributeConverter<AttributeOptionValue, String> {
 
-    public AttributeOptionValueConverter() {
-        super(AttributeOptionValue::value, AttributeOptionValue::new);
-    }
+  public AttributeOptionValueConverter() {
+    super(AttributeOptionValue::value, AttributeOptionValue::new);
+  }
 }

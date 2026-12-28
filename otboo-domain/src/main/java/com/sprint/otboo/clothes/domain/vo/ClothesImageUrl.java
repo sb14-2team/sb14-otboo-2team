@@ -5,13 +5,13 @@ import org.springframework.util.StringUtils;
 
 public record ClothesImageUrl(String imageUrl) {
 
-    public ClothesImageUrl {
-        if (!StringUtils.hasText(imageUrl)) {
-            throw InvalidClothesImageUrlException.blank(imageUrl);
-        }
+  public ClothesImageUrl {
+    if (!StringUtils.hasText(imageUrl)) {
+      throw InvalidClothesImageUrlException.blank(imageUrl);
     }
+  }
 
-    public static ClothesImageUrl from(String imageUrl) {
-        return new ClothesImageUrl(imageUrl);
-    }
+  public static ClothesImageUrl from(String imageUrl) {
+    return new ClothesImageUrl(imageUrl);
+  }
 }
