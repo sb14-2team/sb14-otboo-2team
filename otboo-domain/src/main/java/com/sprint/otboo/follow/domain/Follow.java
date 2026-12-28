@@ -1,6 +1,7 @@
 package com.sprint.otboo.follow.domain;
 
 import com.sprint.otboo.common.BaseEntity;
+import com.sprint.otboo.follow.domain.exception.SelfFollowException;
 import com.sprint.otboo.follow.domain.vo.FolloweeId;
 import com.sprint.otboo.follow.domain.vo.FollowerId;
 import jakarta.persistence.Column;
@@ -29,11 +30,15 @@ public class Follow extends BaseEntity {
     this.followerId = Objects.requireNonNull(followerId, "팔로우하는 사람은 필수입니다.");
     this.followeeId = Objects.requireNonNull(followeeId, "팔로우받는 사람은 필수입니다.");
     if (followerId.value().equals(followeeId.value())) {
-      throw new IllegalArgumentException("자기 자신은 팔로우할 수 없습니다.");
+      throw SelfFollowException.of(followerId.value());
     }
   }
 
   public static Follow create(FollowerId followerId, FolloweeId followeeId) {
     return new Follow(followerId, followeeId);
+  }
+
+  public boolean isFollower(FollowerId requesterId) {
+    return followerId.equals(requesterId);
   }
 }
