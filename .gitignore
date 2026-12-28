@@ -54,3 +54,29 @@ application-secret.yml
 ### Logs ###
 *.log
 logs/
+.teamai/key
+.teamai/local.json
+.teamai/outbox.jsonl
+.teamai/outbox.jsonl.*
+.teamai/.outbox.lock/
+.teamai/git-state/
+.teamai/summary.log
+.teamai/overlap-watch.json
+.teamai/models.json
+.teamai/overlap-asked/
+.teamai/rules-state.json
+.teamai/arch-state/
+.teamai/agy-prompt/
+.teamai/backup-*/
+.teamai/hooks/__pycache__/
+.claude/settings.local.json
+
+### Terraform ###
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
