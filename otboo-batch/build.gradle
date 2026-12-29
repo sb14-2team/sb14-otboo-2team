@@ -1,7 +1,7 @@
 apply plugin: 'org.springframework.boot'
 
 dependencies {
-    implementation project(':otboo-domain')
+    implementation project(':otboo-application')
     implementation project(':weather-client')
 
     implementation 'org.springframework.boot:spring-boot-starter-batch'

@@ -65,3 +65,12 @@ jobs:
           path: build/reports/jacoco/aggregate/
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Upload Coverage to Codecov
+        if: ${{ !cancelled() && hashFiles('build/reports/jacoco/aggregate/jacoco.xml') != '' }}
+        uses: codecov/codecov-action@v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./build/reports/jacoco/aggregate/jacoco.xml
+          disable_search: true
+          fail_ci_if_error: false
