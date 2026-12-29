@@ -7,6 +7,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
+import com.sprint.otboo.follow.application.provided.FollowCreatedEvent;
+import com.sprint.otboo.follow.application.provided.FollowResult;
 import com.sprint.otboo.follow.domain.Follow;
 import com.sprint.otboo.follow.domain.FollowRepository;
 import com.sprint.otboo.follow.domain.exception.DuplicateFollowException;
@@ -20,44 +22,53 @@ import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 
 @ExtendWith(MockitoExtension.class)
 class FollowCommandServiceTest {
 
   @Mock private FollowRepository followRepository;
+  @Mock private ApplicationEventPublisher eventPublisher;
   @InjectMocks private FollowCommandService followCommandService;
 
   private final UUID followerId = UUID.randomUUID();
   private final UUID followeeId = UUID.randomUUID();
 
   @Nested
-  class 생성 {
+  class 팔로우_등록 {
 
     @Test
-    void 팔로우를_저장한다() {
+    void 팔로우를_저장하고_이벤트를_발행한다() {
       // given
       given(followRepository.existsByFollowerIdAndFolloweeId(any(), any())).willReturn(false);
-      given(followRepository.saveAndFlush(any(Follow.class))).willAnswer(inv -> inv.getArgument(0));
 
       // when
-      Follow follow = followCommandService.create(followerId, followeeId);
+      FollowResult result = followCommandService.registerFollow(followerId, followeeId);
 
       // then
-      assertThat(follow.getFollowerId()).isEqualTo(FollowerId.of(followerId));
-      assertThat(follow.getFolloweeId()).isEqualTo(FolloweeId.of(followeeId));
+      assertThat(result.followerId()).isEqualTo(followerId);
+      assertThat(result.followeeId()).isEqualTo(followeeId);
+      then(followRepository).should().saveAndFlush(any(Follow.class));
+
+      ArgumentCaptor<FollowCreatedEvent> captor = ArgumentCaptor.forClass(FollowCreatedEvent.class);
+      then(eventPublisher).should().publishEvent(captor.capture());
+      assertThat(captor.getValue().followerId()).isEqualTo(followerId);
+      assertThat(captor.getValue().followeeId()).isEqualTo(followeeId);
     }
 
     @Test
-    void 이미_팔로우했으면_예외가_발생한다() {
+    void 이미_팔로우했으면_예외가_발생하고_이벤트를_발행하지_않는다() {
       given(followRepository.existsByFollowerIdAndFolloweeId(any(), any())).willReturn(true);
 
-      assertThatThrownBy(() -> followCommandService.create(followerId, followeeId))
+      assertThatThrownBy(() -> followCommandService.registerFollow(followerId, followeeId))
           .isInstanceOf(DuplicateFollowException.class);
       then(followRepository).should(never()).saveAndFlush(any());
+      then(eventPublisher).should(never()).publishEvent(any());
     }
 
     @Test
@@ -66,22 +77,23 @@ class FollowCommandServiceTest {
       given(followRepository.saveAndFlush(any(Follow.class)))
           .willThrow(new DataIntegrityViolationException("unique"));
 
-      assertThatThrownBy(() -> followCommandService.create(followerId, followeeId))
+      assertThatThrownBy(() -> followCommandService.registerFollow(followerId, followeeId))
           .isInstanceOf(DuplicateFollowException.class)
           .hasCauseInstanceOf(DataIntegrityViolationException.class);
+      then(eventPublisher).should(never()).publishEvent(any());
     }
 
     @Test
     void 자기_자신을_팔로우하면_예외가_발생한다() {
       given(followRepository.existsByFollowerIdAndFolloweeId(any(), any())).willReturn(false);
 
-      assertThatThrownBy(() -> followCommandService.create(followerId, followerId))
+      assertThatThrownBy(() -> followCommandService.registerFollow(followerId, followerId))
           .isInstanceOf(SelfFollowException.class);
     }
   }
 
   @Nested
-  class 삭제 {
+  class 팔로우_삭제 {
 
     @Test
     void 본인이_한_팔로우는_삭제한다() {
@@ -89,7 +101,7 @@ class FollowCommandServiceTest {
       UUID followId = UUID.randomUUID();
       given(followRepository.findById(followId)).willReturn(Optional.of(follow));
 
-      followCommandService.delete(followId, followerId);
+      followCommandService.deleteFollow(followId, followerId);
 
       then(followRepository).should().delete(follow);
     }
@@ -99,7 +111,7 @@ class FollowCommandServiceTest {
       UUID followId = UUID.randomUUID();
       given(followRepository.findById(followId)).willReturn(Optional.empty());
 
-      assertThatThrownBy(() -> followCommandService.delete(followId, followerId))
+      assertThatThrownBy(() -> followCommandService.deleteFollow(followId, followerId))
           .isInstanceOf(FollowNotFoundException.class);
     }
 
@@ -109,7 +121,7 @@ class FollowCommandServiceTest {
       UUID followId = UUID.randomUUID();
       given(followRepository.findById(followId)).willReturn(Optional.of(follow));
 
-      assertThatThrownBy(() -> followCommandService.delete(followId, UUID.randomUUID()))
+      assertThatThrownBy(() -> followCommandService.deleteFollow(followId, UUID.randomUUID()))
           .isInstanceOf(FollowForbiddenException.class);
       then(followRepository).should(never()).delete(any());
     }

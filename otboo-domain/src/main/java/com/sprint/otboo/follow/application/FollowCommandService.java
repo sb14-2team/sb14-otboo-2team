@@ -1,5 +1,7 @@
 package com.sprint.otboo.follow.application;
 
+import com.sprint.otboo.follow.application.provided.FollowCreatedEvent;
+import com.sprint.otboo.follow.application.provided.FollowResult;
 import com.sprint.otboo.follow.domain.Follow;
 import com.sprint.otboo.follow.domain.FollowRepository;
 import com.sprint.otboo.follow.domain.exception.DuplicateFollowException;
@@ -9,6 +11,7 @@ import com.sprint.otboo.follow.domain.vo.FolloweeId;
 import com.sprint.otboo.follow.domain.vo.FollowerId;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class FollowCommandService {
 
   private final FollowRepository followRepository;
+  private final ApplicationEventPublisher eventPublisher;
 
-  public Follow create(UUID followerId, UUID followeeId) {
+  public FollowResult registerFollow(UUID followerId, UUID followeeId) {
     FollowerId follower = FollowerId.of(followerId);
     FolloweeId followee = FolloweeId.of(followeeId);
 
@@ -30,13 +34,16 @@ public class FollowCommandService {
 
     Follow follow = Follow.create(follower, followee);
     try {
-      return followRepository.saveAndFlush(follow);
+      followRepository.saveAndFlush(follow);
     } catch (DataIntegrityViolationException e) {
       throw DuplicateFollowException.of(followerId, followeeId, e);
     }
+
+    eventPublisher.publishEvent(new FollowCreatedEvent(follow.getId(), followerId, followeeId));
+    return new FollowResult(follow.getId(), followerId, followeeId);
   }
 
-  public void delete(UUID followId, UUID requesterId) {
+  public void deleteFollow(UUID followId, UUID requesterId) {
     Follow follow =
         followRepository.findById(followId).orElseThrow(() -> FollowNotFoundException.of(followId));
 
