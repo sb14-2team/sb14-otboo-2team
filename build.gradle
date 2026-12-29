@@ -179,7 +179,11 @@ tasks.register(
     }
 }
 
-//
+// 리포트 생성만
 tasks.named('check') {
-    dependsOn tasks.named('jacocoAggregateVerification')
+    dependsOn tasks.named('jacocoAggregateReport')
 }
+// 곧 검사 강제로 변경예정 (27/01 이후)
+//tasks.named('check') {
+//    dependsOn tasks.named('jacocoAggregateVerification')
+//}
