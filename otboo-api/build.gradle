@@ -2,6 +2,7 @@ apply plugin: 'org.springframework.boot'
 
 dependencies {
     implementation project(':otboo-application')
+    implementation project(':otboo-core')
     implementation project(':otboo-search')
     implementation project(':kakao-client')
     implementation project(':llm-client')
