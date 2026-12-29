@@ -2,6 +2,10 @@ package com.sprint.otboo.weather.application;
 
 import com.sprint.otboo.weather.domain.Weather;
 import com.sprint.otboo.weather.domain.WeatherRepository;
+import com.sprint.otboo.weather.domain.vo.Grid;
+import com.sprint.otboo.weather.domain.vo.Humidity;
+import com.sprint.otboo.weather.domain.vo.Precipitation;
+import com.sprint.otboo.weather.domain.vo.Temperature;
 import com.sprint.otboo.weather.provided.WeatherInfo;
 import com.sprint.otboo.weather.provided.WeatherNotFoundException;
 import com.sprint.otboo.weather.provided.WeatherReader;
@@ -25,23 +29,23 @@ public class JpaWeatherReader implements WeatherReader {
   }
 
   private WeatherInfo toInfo(Weather weather) {
+    Grid grid = weather.getGrid();
+    Precipitation precipitation = weather.getPrecipitation();
+    Temperature temperature = weather.getTemperature();
+    Humidity humidity = weather.getHumidity();
+
     return new WeatherInfo(
         weather.getId(),
-        weather.getGridX(),
-        weather.getGridY(),
+        grid.x(),
+        grid.y(),
         weather.getForecastedAt(),
         weather.getForecastAt(),
         weather.getSkyStatus(),
         new WeatherInfo.Precipitation(
-            weather.getPrecipitationType(),
-            weather.getPrecipitationAmount(),
-            weather.getPrecipitationProbability()),
+            precipitation.type(), precipitation.amount(), precipitation.probability()),
         new WeatherInfo.Temperature(
-            weather.getTemperatureCurrent(),
-            weather.getTemperatureDiff(),
-            weather.getTemperatureMin(),
-            weather.getTemperatureMax()),
-        new WeatherInfo.Humidity(weather.getHumidity(), weather.getHumidityDiff()),
-        weather.getWindSpeed());
+            temperature.current(), temperature.diff(), temperature.min(), temperature.max()),
+        new WeatherInfo.Humidity(humidity.current(), humidity.diff()),
+        weather.getWindSpeed().value());
   }
 }
