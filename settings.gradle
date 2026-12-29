@@ -1,14 +1,19 @@
 rootProject.name = 'otboo'
 
+// 실행 모듈
 include 'otboo-api'
 include 'otboo-batch'
-
-include 'otboo-search'
+//비즈니스 모듈
 include 'otboo-domain'
+include 'otboo-application'
 
+//공통 모듈
 include 'otboo-core'
 
+//검색 모듈
+include 'otboo-search'
 
+//외부 연동 모듈
 include 'weather-client'
 include 'kakao-client'
 include 'llm-client'
