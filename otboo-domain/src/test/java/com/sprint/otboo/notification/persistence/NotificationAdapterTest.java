@@ -85,7 +85,7 @@ public class NotificationAdapterTest {
 
     Notification found =
         notificationRepository.findByIdAndReceiver(saved.getId(), receiverId).orElseThrow();
-    Instant now = Instant.now();
+    Instant now = Instant.parse("2026-12-29T17:28:00.00Z");
 
     // when
     found.markAsRead(now);
