@@ -100,4 +100,12 @@ class CursorResponseTest {
 
     assertThat(response.data()).hasSize(1);
   }
+
+  @Test
+  void data가_null이면_빈_목록으로_만든다() {
+    CursorResponse<Item> response =
+        new CursorResponse<>(null, null, null, false, 0, "createdAt", SortDirection.DESCENDING);
+
+    assertThat(response.data()).isEmpty();
+  }
 }

@@ -66,4 +66,18 @@ class CursorRequestTest {
     assertThatThrownBy(() -> new CursorRequest(null, null, 10, "createdAt", null))
         .isInstanceOf(IllegalArgumentException.class);
   }
+
+  @Test
+  void sortBy가_null이면_예외가_발생한다() {
+    assertThatThrownBy(() -> new CursorRequest(null, null, 10, null, SortDirection.DESCENDING))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void 커서가_빈_문자열이면_첫_페이지로_본다() {
+    CursorRequest request =
+        new CursorRequest(" ", UUID.randomUUID(), 10, "createdAt", SortDirection.DESCENDING);
+
+    assertThat(request.isFirstPage()).isTrue();
+  }
 }
