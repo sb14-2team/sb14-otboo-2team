@@ -206,3 +206,94 @@ Bootstrap 리소스는 최초 구성 시 생성하며,
 - terraform destroy 실행 전 삭제 대상과 영향 범위를 확인합니다.
 - State Lock을 임의로 강제 해제하지 않습니다.
 - 로컬 애플리케이션 개발에는 Terraform 실행이 필요하지 않습니다.
+
+## 9. 네트워크 아키텍처
+
+### 네트워크 구성
+
+| 리소스             | CIDR         | 용도               |
+|--------------------|--------------|--------------------|
+| VPC                | 10.0.0.0/16  | 개발 환경 네트워크 |
+| Public Subnet      | 10.0.1.0/24  | Nginx, NAT Gateway |
+| Private App Subnet | 10.0.11.0/24 | API, Batch         |
+| Private DB Subnet  | 10.0.21.0/24 | PostgreSQL, Redis  |
+
+현재 단일 가용 영역(ap-northeast-2a)으로 구성하며,
+향후 다중 가용 영역 확장을 고려하여 서브넷을 관리합니다.
+
+### 네트워크 구조
+
+```mermaid
+flowchart TD
+    Internet[Internet]
+    subgraph VPC["VPC 10.0.0.0/16"]
+        IGW[Internet Gateway]
+
+        subgraph Public["Public Subnet"]
+            Nginx[Nginx]
+            NAT[NAT Gateway - Optional]
+        end
+
+        subgraph App["Private App Subnet"]
+            API[Spring Boot]
+            Batch[Batch]
+        end
+
+        subgraph DB["Private DB Subnet"]
+            PostgreSQL[(PostgreSQL)]
+            Redis[(Redis)]
+        end
+    end
+
+    Internet <--> IGW
+    IGW --> Nginx
+    Nginx --> API
+    API --> PostgreSQL
+    API --> Redis
+    Batch --> PostgreSQL
+    API --> NAT
+    Batch --> NAT
+    NAT --> IGW
+```
+
+서버 및 데이터베이스는 향후 배치 예정입니다.
+
+### 라우팅 정책
+
+| Subnet      | Destination | Target                |
+|-------------|-------------|-----------------------|
+| Public      | 0.0.0.0/0   | Internet Gateway      |
+| Private App | 0.0.0.0/0   | NAT Gateway 활성화 시 |
+| Private DB  | VPC CIDR    | Local                 |
+
+모든 서브넷은 VPC 내부 통신을 위한 Local 경로를 가집니다.
+
+### Security Group
+
+| Source             | Destination | Protocol | Port |
+|--------------------|-------------|----------|------|
+| Internet           | Nginx       | TCP      | 80   |
+| Nginx              | Application | TCP      | 8080 |
+| Application        | PostgreSQL  | TCP      | 5432 |
+| Application        | Redis       | TCP      | 6379 |
+| Nginx, Application | External    | TCP      | 443  |
+
+내부 서비스 간 통신은 Security Group 참조 방식으로 관리합니다.
+DB 계층에는 인터넷 기본 경로를 구성하지 않습니다.
+
+### NAT Gateway
+
+개발 환경의 비용 절감을 위해 기본적으로 비활성화합니다.
+
+```bash
+terraform plan -var="enable_nat_gateway=true"
+```
+
+활성화 시 다음 리소스가 추가됩니다.
+
+- Elastic IP
+- NAT Gateway
+- Private App Subnet 인터넷 기본 경로
+
+NAT Gateway는 사용 시간과 데이터 처리량에 따라 비용이 발생합니다.
+비활성화 시 Private App Subnet의 인터넷 통신이 제한됩니다.
