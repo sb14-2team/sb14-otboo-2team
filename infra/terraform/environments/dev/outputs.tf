@@ -55,3 +55,18 @@ output "nat_public_ip" {
   description = "Public IP address of the NAT Gateway"
   value       = one(aws_eip.nat[*].public_ip)
 }
+
+output "nginx_instance_id" {
+  description = "Nginx EC2 instance ID"
+  value       = aws_instance.nginx.id
+}
+
+output "nginx_public_ip" {
+  description = "Nginx EC2 public IP address"
+  value       = aws_instance.nginx.public_ip
+}
+
+output "nginx_private_ip" {
+  description = "Nginx EC2 private IP address"
+  value       = aws_instance.nginx.private_ip
+}
